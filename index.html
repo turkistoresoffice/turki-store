@@ -214,6 +214,23 @@ footer a{color:var(--lnk);text-decoration:none}
   .rail,.offer{max-width:976px;margin-left:auto;margin-right:auto}
 }
 @media (min-width:960px){.grid{grid-template-columns:repeat(4,1fr)}}
+
+/* trust badges (verified from shopturki.com FAQ) */
+.trust{display:flex;gap:6px;flex-wrap:wrap}
+.trust span{display:inline-flex;align-items:center;gap:4px;background:#F0F7F0;color:#067D62;border:1px solid #B7E4D0;border-radius:999px;font-size:11px;font-weight:700;padding:4px 10px}
+/* sheet sticky bottom bar */
+.sheetbar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:8px;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.sheetbar .pr{font-size:17px;font-weight:800;color:var(--price);white-space:nowrap}
+.sheetbar .buy2{flex:1;text-align:center;background:var(--y);color:#0F1111;text-decoration:none;border-radius:999px;padding:11px 8px;font-weight:800;font-size:14px}
+.sheetbar .wa{display:flex;align-items:center;justify-content:center;width:46px;height:44px;border-radius:999px;background:#25D366;flex:none}
+.sheetbar .wa svg{width:24px;height:24px;fill:#fff}
+/* add-to-home-screen banner */
+.a2hs{position:fixed;left:12px;right:12px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:70;background:var(--nav);color:#fff;border-radius:14px;padding:12px 14px;display:none;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.a2hs.show{display:flex}
+.a2hs .tx{flex:1;font-size:12.5px;line-height:1.7}
+.a2hs .tx b{font-size:13.5px}
+.a2hs .do{background:var(--y);color:#0F1111;border:0;border-radius:999px;padding:8px 14px;font-weight:800;font-size:12.5px;white-space:nowrap}
+.a2hs .no{background:none;border:0;color:#9fb0c3;font-size:16px;padding:4px}
 </style>
 </head>
 <body>
@@ -235,7 +252,7 @@ footer a{color:var(--lnk);text-decoration:none}
     <a href="https://shopturki.com/track-order" target="_blank" rel="noopener">تتبع الطلب</a>
     <a href="https://wa.me/201090875985" target="_blank" rel="noopener">اطلب على واتساب</a>
   </div>
-  <div class="promo">🖤 الجمعة البيضاء: خصم 100 ج على أي طلب فوق 1500 ج · خصم 250 ج فوق 3000 ج – لحد 30 نوفمبر</div>
+  <div class="promo" id="promoStrip">🖤 الجمعة البيضاء: خصم 100 ج على أي طلب فوق 1500 ج · خصم 250 ج فوق 3000 ج – <span id="cd"></span></div>
 </div>
 
 <!-- ============ HOME ============ -->
@@ -249,11 +266,16 @@ footer a{color:var(--lnk);text-decoration:none}
     <div class="ic">🎁</div>
     <div class="tx">
       <div class="h">هدية لمستخدمي التطبيق</div>
-      <div class="p">خصم <b id="offerAmt"></b> جنيه على طلبك من shopturki.com مع الكود:</div>
+      <div class="p" id="offerText"></div>
       <span class="code"><span id="offerCode"></span><button id="offerCopy">نسخ</button></span>
     </div>
     <button class="x" id="offerX" aria-label="إخفاء">✕</button>
   </section>
+
+  <div class="trust" style="padding:10px 12px 0">
+    <span>🚚 الدفع عند الاستلام لكل مصر</span>
+    <span>💳 شحن مجاني عند الدفع أونلاين</span>
+  </div>
 
   <nav class="cats-row" id="catsRow" aria-label="الأقسام"></nav>
 
@@ -299,6 +321,7 @@ footer a{color:var(--lnk);text-decoration:none}
     <button class="close" id="sheetClose" aria-label="قفل">✕</button>
     <div class="gal"><div class="track" id="galTrack"></div><div class="dots" id="galDots"></div></div>
     <div class="b" id="sheetBody"></div>
+    <div class="sheetbar" id="sheetBar"></div>
   </div>
 </div>
 
@@ -308,11 +331,17 @@ footer a{color:var(--lnk);text-decoration:none}
   <div class="wcard">
     <div class="gi">🎉</div>
     <h2>أهلاً بيك في تطبيق Turki Store</h2>
-    <p>كهدية ليك، خصم <b id="wAmt"></b> جنيه على طلبك من shopturki.com.<br>استخدم الكود ده عند إتمام الطلب على الموقع:</p>
+    <p id="wText"></p>
     <span class="code"><span id="wCode"></span><button id="wCopy">نسخ</button></span>
     <button class="start" id="wStart">ابدأ التسوق</button>
     <div class="fine">الطلب والدفع بيتموا على موقع shopturki.com.</div>
   </div>
+</div>
+
+<div class="a2hs" id="a2hs">
+  <div class="tx"><b>نزّل تطبيق تركي ستور</b><br><span id="a2hsTx">ثبّته على موبايلك ووصل للعروض أسرع.</span></div>
+  <button class="do" id="a2hsDo">تثبيت</button>
+  <button class="no" id="a2hsNo" aria-label="إخفاء">✕</button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -325,13 +354,13 @@ footer a{color:var(--lnk);text-decoration:none}
 </nav>
 
 <script>
-/* ================= CONFIG =================
-   WELCOME_DISCOUNT_CODE is a PLACEHOLDER until the store owner
-   provides the real 200 EGP code. Change it here only. */
+/* ================= CONFIG ================= */
 const CONFIG = {
-  WELCOME_OFFER_ENABLED: false, // OFF until the store owner provides a real, working discount code
-  WELCOME_DISCOUNT_CODE: "TURKI200", // PLACEHOLDER — replace with the real code, then set the flag above to true
-  WELCOME_DISCOUNT_AMOUNT: 200,
+  // Owner is creating the APP50 code in Vondera. Everything is wired: flip this one line to true once he confirms the code exists.
+  WELCOME_OFFER_ENABLED: false,
+  WELCOME_DISCOUNT_CODE: "APP50",
+  WELCOME_DISCOUNT_AMOUNT: 50,
+  WELCOME_OFFER_TEXT: "خصم 50 ج على طلبك من shopturki.com للطلبات فوق 1000 ج بالكود APP50 – مرة واحدة لكل عميل، ومش بيتجمع مع عروض الجمعة البيضاء",
   STORE_URL: "https://shopturki.com",
   PRODUCT_URL: s => "https://shopturki.com/product/" + s,
 };
@@ -352,7 +381,7 @@ const PAGE = 60;
 
 function saveWish(){ localStorage.setItem("turki_wishlist", JSON.stringify([...wishlist])); renderSavedBadge(); }
 function pushRecent(id){
-  recent = [id, ...recent.filter(x => x !== id)].slice(0, 12);
+  recent = [id, ...recent.filter(x => x !== id)].slice(0, 10);
   localStorage.setItem("turki_recent", JSON.stringify(recent));
   renderRecent();
 }
@@ -506,7 +535,7 @@ function renderRails(){
 }
 function renderRecent(){
   const rows = recent.map(id => byId[id]).filter(Boolean);
-  $("#recentWrap").innerHTML = rows.length ? railHTML("شوفت مؤخراً", recent, null) : "";
+  $("#recentWrap").innerHTML = rows.length ? railHTML("شوفته مؤخراً", recent, null) : "";
   bindCards($("#recentWrap"));
 }
 function goDeals(){
@@ -568,7 +597,15 @@ function openProduct(id){
       <a class="buy" href="${esc(CONFIG.PRODUCT_URL(r.s))}" target="_blank" rel="noopener">اطلب من الموقع 🛒</a>
       <button class="heart-lg ${wishlist.has(r.i) ? "on" : ""}" id="sheetHeart" data-id="${r.i}">${wishlist.has(r.i) ? "♥" : "♡"}</button>
     </div>
-    <div class="meta">الطلب والدفع على shopturki.com — الدفع عند الاستلام متاح.</div>`;
+    <div class="trust">
+      <span>🚚 الدفع عند الاستلام لكل مصر</span>
+      <span>💳 شحن مجاني عند الدفع أونلاين</span>
+    </div>
+    <div class="meta">الطلب والدفع على shopturki.com.</div>`;
+  $("#sheetBar").innerHTML = `
+    <span class="pr">${egp(r.p)} ج</span>
+    <a class="buy2" href="${esc(CONFIG.PRODUCT_URL(r.s))}" target="_blank" rel="noopener">اطلب من الموقع</a>
+    <a class="wa" href="${esc(waLink(r))}" target="_blank" rel="noopener" aria-label="اطلب على واتساب">${WA_SVG}</a>`;
   $("#sheetHeart").addEventListener("click", () => toggleWish(r.i));
   $("#sheet").classList.add("open");
   document.body.style.overflow = "hidden";
@@ -576,6 +613,59 @@ function openProduct(id){
 function closeSheet(){ $("#sheet").classList.remove("open"); document.body.style.overflow = ""; }
 $("#sheetClose").addEventListener("click", closeSheet);
 $("#scrim").addEventListener("click", closeSheet);
+
+/* ---------- whatsapp order link ---------- */
+const WA_SVG = '<svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>';
+function waLink(r){
+  const msg = `عايز أطلب: ${r.n} – ${egp(r.p)} ج – ${CONFIG.PRODUCT_URL(r.s)}`;
+  return "https://wa.me/201090875985?text=" + encodeURIComponent(msg);
+}
+
+/* ---------- white friday countdown (auto-hides the strip when over) ---------- */
+const WF_END = new Date("2026-11-30T23:59:59+02:00").getTime();
+function tickCountdown(){
+  const el = $("#promoStrip"); if (!el) return;
+  const diff = WF_END - Date.now();
+  if (diff <= 0) { el.style.display = "none"; return; }
+  const d = Math.floor(diff / 864e5);
+  const h = Math.floor(diff % 864e5 / 36e5);
+  const m = Math.floor(diff % 36e5 / 6e4);
+  const s = Math.floor(diff % 6e4 / 1e3);
+  $("#cd").textContent = `باقي ${d ? d + " يوم و " : ""}${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+tickCountdown();
+setInterval(tickCountdown, 1000);
+
+/* ---------- add-to-home-screen banner (first visit) ---------- */
+let deferredInstall = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredInstall = e;
+  maybeShowA2HS("android");
+});
+function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent); }
+function inStandalone(){ return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone; }
+function maybeShowA2HS(kind){
+  if (inStandalone() || localStorage.getItem("turki_a2hs_dismissed")) return;
+  if (kind === "ios") {
+    $("#a2hsTx").innerHTML = "من سفاري: اضغط زرار المشاركة (مربع فيه سهم لفوق) واختار «Add to Home Screen».";
+    $("#a2hsDo").style.display = "none";
+  } else {
+    $("#a2hsDo").style.display = "";
+  }
+  $("#a2hs").classList.add("show");
+}
+$("#a2hsDo").addEventListener("click", () => {
+  if (!deferredInstall) return;
+  $("#a2hs").classList.remove("show");
+  deferredInstall.prompt();
+  deferredInstall.userChoice.catch(() => null).finally(() => { deferredInstall = null; });
+});
+$("#a2hsNo").addEventListener("click", () => {
+  $("#a2hs").classList.remove("show");
+  localStorage.setItem("turki_a2hs_dismissed", "1");
+});
+if (isIOS() && !inStandalone()) maybeShowA2HS("ios");
 
 /* ---------- welcome / offer ---------- */
 function copyCode(){
@@ -590,9 +680,9 @@ function setupOffer(){
     $("#wmodal").classList.remove("open");
     return;
   }
-  $("#offerAmt").textContent = egp(CONFIG.WELCOME_DISCOUNT_AMOUNT);
+  $("#offerText").textContent = CONFIG.WELCOME_OFFER_TEXT;
   $("#offerCode").textContent = CONFIG.WELCOME_DISCOUNT_CODE;
-  $("#wAmt").textContent = egp(CONFIG.WELCOME_DISCOUNT_AMOUNT);
+  $("#wText").textContent = CONFIG.WELCOME_OFFER_TEXT + " — استخدم الكود ده عند إتمام الطلب على الموقع:";
   $("#wCode").textContent = CONFIG.WELCOME_DISCOUNT_CODE;
   if (!localStorage.getItem("turki_offer_dismissed")) $("#offerCard").style.display = "";
   $("#offerX").addEventListener("click", () => {
