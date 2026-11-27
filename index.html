@@ -4,146 +4,645 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Turki Store</title>
-<meta name="description" content="تطبيق Turki Store التجريبي: تصفح منتجات وأسعار shopturki.com من الموبايل.">
+<meta name="description" content="تطبيق Turki Store: كل منتجات shopturki.com بنفس الأسعار، من الموبايل.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#131921">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turki Store">
 <style>
-:root { --ink:#111; --ink2:#666; --line:#e7e2dc; --bg:#f6f3ef; --card:#fff; --accent:#111; --sale:#c0392b; }
-* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-html,body { margin:0; padding:0; background:var(--bg); color:var(--ink);
-  font-family: "Segoe UI", "Noto Kufi Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif; }
-header { position:sticky; top:0; z-index:20; background:#111; color:#fff;
-  display:flex; align-items:center; gap:10px; padding:10px 14px;
-  padding-top:calc(10px + env(safe-area-inset-top)); }
-header img { width:34px; height:34px; border-radius:8px; background:#fff; }
-header .t { font-weight:700; font-size:18px; letter-spacing:.3px; }
-header .s { font-size:11px; color:#bbb; display:block; }
-.chips { position:sticky; top:calc(54px + env(safe-area-inset-top)); z-index:15; background:var(--bg);
-  display:flex; gap:8px; overflow-x:auto; padding:10px 14px; scrollbar-width:none; }
-.chips::-webkit-scrollbar { display:none; }
-.chip { flex:0 0 auto; border:1px solid var(--line); background:var(--card); color:var(--ink);
-  border-radius:999px; padding:8px 14px; font-size:13px; cursor:pointer; }
-.chip.on { background:var(--accent); color:#fff; border-color:var(--accent); }
-.count { padding:2px 16px 8px; font-size:12px; color:var(--ink2); }
-.grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; padding:0 12px 16px; }
-.card { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden;
-  display:flex; flex-direction:column; cursor:pointer; }
-.card img { width:100%; aspect-ratio:1/1; object-fit:cover; background:#eee; display:block; }
-.card .b { padding:8px 10px 10px; display:flex; flex-direction:column; gap:4px; flex:1; }
-.card .n { font-size:12.5px; line-height:1.5; min-height:3em; display:-webkit-box;
-  -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.price { font-weight:700; font-size:14px; }
-.price .old { color:var(--ink2); font-weight:400; font-size:11.5px; text-decoration:line-through; margin-inline-start:6px; }
-.badge { align-self:flex-start; background:var(--sale); color:#fff; font-size:10.5px;
-  border-radius:6px; padding:2px 7px; }
-footer { padding:18px 16px 26px; font-size:11.5px; color:var(--ink2); line-height:1.9; text-align:center; }
-.sheet { position:fixed; inset:0; z-index:50; display:none; }
-.sheet.open { display:block; }
-.scrim { position:absolute; inset:0; background:rgba(0,0,0,.45); }
-.panel { position:absolute; left:0; right:0; bottom:0; max-height:88vh; overflow-y:auto;
-  background:var(--card); border-radius:18px 18px 0 0; padding:0 0 calc(16px + env(safe-area-inset-bottom)); }
-.panel img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#eee; }
-.panel .b { padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
-.panel .n { font-size:16px; font-weight:700; line-height:1.6; }
-.panel .cat { font-size:12px; color:var(--ink2); }
-.panel .d { font-size:13px; line-height:1.9; color:#333; white-space:pre-line; }
-.buy { display:block; text-align:center; background:var(--accent); color:#fff; text-decoration:none;
-  border-radius:12px; padding:13px; font-size:15px; font-weight:700; }
-.close { position:absolute; top:10px; inset-inline-start:10px; z-index:2; border:0; width:36px; height:36px;
-  border-radius:50%; background:rgba(255,255,255,.92); font-size:18px; cursor:pointer; }
-@media (min-width:640px) { .grid { grid-template-columns:repeat(3,1fr); max-width:960px; margin:0 auto; } }
-@media (min-width:960px) { .grid { grid-template-columns:repeat(4,1fr); } }
+:root{
+  --nav:#131921; --nav2:#232F3E; --y:#FFD814; --y2:#F7CA00;
+  --bg:#E3E6E6; --card:#fff; --tx:#0F1111; --mut:#565959; --lnk:#007185;
+  --price:#B12704; --deal:#CC0C39; --line:#D5D9D9;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);
+  font-family:"Segoe UI","Noto Kufi Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif}
+button{font-family:inherit}
+img{user-select:none}
+
+/* ===== top bars ===== */
+.topbar{position:sticky;top:0;z-index:40}
+.bar1{background:var(--nav);display:flex;align-items:center;gap:10px;padding:8px 12px;
+  padding-top:calc(8px + env(safe-area-inset-top))}
+.bar1 img.logo{width:36px;height:36px;border-radius:8px;background:#fff;flex:0 0 auto}
+.bar1 .brand{color:#fff;font-weight:700;font-size:17px;white-space:nowrap}
+.bar1 .brand small{display:block;font-weight:400;font-size:10px;color:#ccc}
+.search{flex:1;display:flex;background:#fff;border-radius:8px;overflow:hidden;border:2px solid transparent}
+.search:focus-within{border-color:#FF9900}
+.search input{flex:1;border:0;outline:0;padding:9px 10px;font-size:14px;font-family:inherit;min-width:0}
+.search .go{border:0;background:var(--y);padding:0 12px;font-size:16px;cursor:pointer}
+.search .clr{border:0;background:#fff;padding:0 8px;font-size:15px;color:#666;display:none;cursor:pointer}
+.search.hasq .clr{display:block}
+.bar2{background:var(--nav2);display:flex;gap:4px;overflow-x:auto;padding:7px 10px;scrollbar-width:none}
+.bar2::-webkit-scrollbar{display:none}
+.bar2 a,.bar2 button{flex:0 0 auto;color:#fff;text-decoration:none;font-size:12.5px;padding:5px 10px;
+  border:1px solid transparent;border-radius:4px;background:none;cursor:pointer;white-space:nowrap}
+.bar2 a:hover,.bar2 button:hover{border-color:#fff}
+.promo{background:#FEBD69;color:#0F1111;font-size:11.5px;text-align:center;padding:5px 8px;line-height:1.6}
+
+/* ===== views ===== */
+.view{display:none;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+.view.on{display:block}
+
+/* ===== hero ===== */
+.hero{position:relative;overflow:hidden;background:#999}
+.hero .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.hero .track::-webkit-scrollbar{display:none}
+.slide{position:relative;flex:0 0 100%;scroll-snap-align:start;min-height:170px;display:flex;
+  align-items:flex-end;text-decoration:none;color:#fff;overflow:hidden}
+.slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slide .grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,.05) 65%)}
+.slide .cap{position:relative;padding:14px 14px 12px;width:100%}
+.slide .eb{display:inline-block;background:var(--deal);font-size:10.5px;font-weight:700;border-radius:4px;padding:2px 8px;margin-bottom:5px}
+.slide .t{display:block;font-size:18px;font-weight:800;line-height:1.5}
+.slide .s{display:block;font-size:12px;color:#eee;line-height:1.7}
+.slide .btn{display:inline-block;margin-top:7px;background:var(--y);color:#0F1111;font-size:12px;
+  font-weight:700;border-radius:999px;padding:6px 16px}
+.dots{position:absolute;bottom:8px;inset-inline-start:12px;display:flex;gap:5px;z-index:2}
+.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.55)}
+.dots i.on{background:#fff}
+
+/* ===== welcome offer ===== */
+.offer{margin:12px 12px 0;background:linear-gradient(135deg,#232F3E,#131921);border-radius:12px;
+  color:#fff;padding:14px;display:flex;gap:12px;align-items:center}
+.offer .ic{font-size:30px}
+.offer .tx{flex:1}
+.offer .h{font-weight:800;font-size:14.5px;margin-bottom:3px}
+.offer .p{font-size:12px;color:#ddd;line-height:1.7}
+.code{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#0F1111;border-radius:8px;
+  padding:6px 10px;font-weight:800;font-size:14px;letter-spacing:1px;margin-top:6px;border:1px dashed #999}
+.code button{border:0;background:var(--y);border-radius:6px;font-size:11px;font-weight:700;padding:4px 10px;cursor:pointer}
+.offer .x{align-self:flex-start;border:0;background:none;color:#aaa;font-size:16px;cursor:pointer;padding:2px}
+
+/* ===== category circles ===== */
+.cats-row{display:flex;gap:12px;overflow-x:auto;padding:14px 12px 6px;scrollbar-width:none}
+.cats-row::-webkit-scrollbar{display:none}
+.catc{flex:0 0 auto;width:66px;text-align:center;cursor:pointer;background:none;border:0;padding:0}
+.catc .im{width:62px;height:62px;border-radius:50%;background:#fff;border:1px solid var(--line);
+  overflow:hidden;margin:0 auto 5px}
+.catc img{width:100%;height:100%;object-fit:cover}
+.catc .n{font-size:10.5px;color:var(--tx);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden}
+
+/* ===== rails ===== */
+.rail{background:var(--card);margin:10px 12px 0;border-radius:10px;padding:10px 0 12px}
+.rail .rh{display:flex;align-items:center;justify-content:space-between;padding:2px 12px 8px}
+.rail h2{font-size:15px;font-weight:800;margin:0}
+.rail .more{border:0;background:none;color:var(--lnk);font-size:12px;cursor:pointer;white-space:nowrap}
+.rrow{display:flex;gap:8px;overflow-x:auto;padding:0 12px;scrollbar-width:none}
+.rrow::-webkit-scrollbar{display:none}
+.ritem{flex:0 0 132px;cursor:pointer}
+.ritem .im{width:132px;height:132px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;position:relative}
+.ritem img{width:100%;height:100%;object-fit:contain}
+.ritem .n{font-size:11px;line-height:1.5;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}
+.off{position:absolute;top:6px;inset-inline-start:6px;background:var(--deal);color:#fff;font-size:10px;
+  font-weight:700;border-radius:4px;padding:2px 6px;z-index:1}
+
+/* ===== section head / grid ===== */
+.sec-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 12px 8px}
+.sec-h h2{font-size:16px;font-weight:800;margin:0}
+.sec-h .cnt{font-size:11.5px;color:var(--mut)}
+.controls{position:sticky;z-index:30;top:calc(102px + env(safe-area-inset-top));background:var(--bg);
+  padding:6px 12px 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.controls select,.controls input{border:1px solid var(--line);border-radius:8px;background:#fff;
+  padding:7px 9px;font-size:12px;font-family:inherit;outline:0}
+.controls .pr{display:flex;gap:5px;align-items:center;font-size:11.5px;color:var(--mut)}
+.controls .pr input{width:64px}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:0 12px 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;
+  font-size:12px;cursor:pointer}
+.chip.on{background:var(--nav2);color:#fff;border-color:var(--nav2)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:0 12px}
+.card{background:var(--card);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;
+  cursor:pointer;border:1px solid var(--line)}
+.card .im{position:relative;background:#fff;aspect-ratio:1/1}
+.card .im img{width:100%;height:100%;object-fit:contain}
+.heart{position:absolute;top:6px;inset-inline-end:6px;width:32px;height:32px;border-radius:50%;
+  border:1px solid var(--line);background:rgba(255,255,255,.95);font-size:15px;cursor:pointer;z-index:2;
+  display:flex;align-items:center;justify-content:center;color:#888}
+.heart.on{color:var(--deal);border-color:var(--deal)}
+.card .b{padding:8px 9px 10px;display:flex;flex-direction:column;gap:3px;flex:1}
+.card .n{font-size:12px;line-height:1.55;min-height:3em;display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden}
+.price{font-weight:800;font-size:14px;color:var(--price)}
+.price .cur{font-size:10.5px;font-weight:400}
+.price .old{color:var(--mut);font-weight:400;font-size:11px;text-decoration:line-through;margin-inline-start:6px}
+.more-wrap{text-align:center;padding:14px}
+.more-wrap button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 26px;
+  font-size:13px;cursor:pointer}
+.empty{text-align:center;color:var(--mut);font-size:13px;padding:34px 16px;line-height:2}
+footer{padding:18px 16px 8px;font-size:11px;color:var(--mut);line-height:2;text-align:center}
+footer a{color:var(--lnk);text-decoration:none}
+
+/* ===== product sheet ===== */
+.sheet{position:fixed;inset:0;z-index:60;display:none}
+.sheet.open{display:block}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.panel{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;background:var(--card);
+  border-radius:16px 16px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.gal{position:relative;background:#fff}
+.gal .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gal .track::-webkit-scrollbar{display:none}
+.gal .ph{flex:0 0 100%;scroll-snap-align:start;aspect-ratio:1/1}
+.gal .ph img{width:100%;height:100%;object-fit:contain}
+.gal .dots{bottom:10px;inset-inline-start:0;inset-inline-end:0;justify-content:center}
+.gal .dots i{background:#ccc}
+.gal .dots i.on{background:#555}
+.panel .b{padding:14px 16px;display:flex;flex-direction:column;gap:9px}
+.panel .n{font-size:15.5px;font-weight:700;line-height:1.7}
+.panel .meta{font-size:12px;color:var(--mut)}
+.panel .pr-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.panel .price{font-size:20px}
+.save-pill{background:var(--deal);color:#fff;font-size:11px;font-weight:700;border-radius:4px;padding:3px 8px}
+.vnote{font-size:12px;color:var(--mut);background:#F7F7F7;border-radius:8px;padding:8px 10px;line-height:1.8}
+.acts{display:flex;gap:8px}
+.buy{flex:1;text-align:center;background:var(--y);color:#0F1111;text-decoration:none;border-radius:999px;
+  padding:13px;font-size:15px;font-weight:800;border:1px solid #FCD200}
+.heart-lg{width:48px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:19px;
+  cursor:pointer;color:#888}
+.heart-lg.on{color:var(--deal);border-color:var(--deal)}
+.close{position:absolute;top:10px;inset-inline-start:10px;z-index:3;border:0;width:36px;height:36px;
+  border-radius:50%;background:rgba(255,255,255,.95);font-size:17px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+
+/* ===== welcome modal ===== */
+.wmodal{position:fixed;inset:0;z-index:70;display:none}
+.wmodal.open{display:block}
+.wcard{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);background:#fff;
+  border-radius:16px;padding:22px 18px 18px;text-align:center;max-width:420px;margin:0 auto}
+.wcard .gi{font-size:42px}
+.wcard h2{font-size:18px;margin:8px 0 6px}
+.wcard p{font-size:13px;color:var(--mut);line-height:1.9;margin:0 0 10px}
+.wcard .code{margin:4px auto 12px}
+.wcard .start{width:100%;border:0;background:var(--y);border-radius:999px;padding:13px;font-size:15px;
+  font-weight:800;cursor:pointer}
+.wcard .fine{font-size:10.5px;color:#999;margin-top:10px}
+
+/* ===== bottom tabs ===== */
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:50;background:var(--nav);display:flex;
+  padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;background:none;border:0;color:#bbb;font-size:10.5px;padding:7px 0 8px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button .ic{font-size:19px}
+.tabs button.on{color:var(--y)}
+.tabs .badge{background:var(--deal);color:#fff;border-radius:999px;font-size:9px;padding:0 5px;
+  position:relative;top:-8px;inset-inline-start:10px;margin-bottom:-12px}
+
+/* ===== categories view ===== */
+.cat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:14px 12px}
+.cat-card{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;
+  display:flex;align-items:center;gap:10px;padding:8px}
+.cat-card img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:0 0 auto}
+.cat-card .t{font-size:12.5px;font-weight:700;line-height:1.5}
+.cat-card .c{font-size:10.5px;color:var(--mut)}
+
+.toast{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  background:#232F3E;color:#fff;font-size:12.5px;border-radius:999px;padding:9px 20px;z-index:80;
+  opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+
+@media (min-width:640px){
+  .grid{grid-template-columns:repeat(3,1fr);max-width:1000px;margin:0 auto}
+  .cat-grid{grid-template-columns:repeat(3,1fr);max-width:1000px;margin:0 auto}
+  .rail,.offer{max-width:976px;margin-left:auto;margin-right:auto}
+}
+@media (min-width:960px){.grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
-<header>
-  <img src="icon-192.png" alt="Turki Store">
-  <div><span class="t">Turki Store</span><span class="s">نسخة تجريبية &middot; 17 منتج من shopturki.com</span></div>
-</header>
-<nav class="chips" id="chips" aria-label="الأقسام"></nav>
-<div class="count" id="count"></div>
-<main class="grid" id="grid"></main>
-<footer>
-  الأسعار والتوفر من shopturki.com يوم 27 نوفمبر 2026.<br>
-  نسخة تجريبية للعرض فقط &mdash; الطلب والدفع بيتموا على موقع المتجر نفسه.
-</footer>
+
+<div class="topbar">
+  <div class="bar1">
+    <img class="logo" src="icon-192.png" alt="Turki Store">
+    <div class="brand">Turki Store<small>نفس أسعار shopturki.com</small></div>
+    <div class="search" id="searchBox">
+      <input id="q" type="search" placeholder="ابحث في المنتجات…" autocomplete="off">
+      <button class="clr" id="qClr" aria-label="مسح">✕</button>
+      <button class="go" id="qGo" aria-label="بحث">🔍</button>
+    </div>
+  </div>
+  <div class="bar2">
+    <button data-go="deals">🔥 العروض</button>
+    <button data-go="cats">الأقسام</button>
+    <button data-go="all">كل المنتجات</button>
+    <a href="https://shopturki.com/track-order" target="_blank" rel="noopener">تتبع الطلب</a>
+    <a href="https://wa.me/201090875985" target="_blank" rel="noopener">اطلب على واتساب</a>
+  </div>
+  <div class="promo">🖤 الجمعة البيضاء: خصم 100 ج على أي طلب فوق 1500 ج · خصم 250 ج فوق 3000 ج – لحد 30 نوفمبر</div>
+</div>
+
+<!-- ============ HOME ============ -->
+<main class="view on" id="view-home">
+  <section class="hero" id="hero">
+    <div class="track" id="heroTrack"></div>
+    <div class="dots" id="heroDots"></div>
+  </section>
+
+  <section class="offer" id="offerCard" style="display:none">
+    <div class="ic">🎁</div>
+    <div class="tx">
+      <div class="h">هدية لمستخدمي التطبيق</div>
+      <div class="p">خصم <b id="offerAmt"></b> جنيه على طلبك من shopturki.com مع الكود:</div>
+      <span class="code"><span id="offerCode"></span><button id="offerCopy">نسخ</button></span>
+    </div>
+    <button class="x" id="offerX" aria-label="إخفاء">✕</button>
+  </section>
+
+  <nav class="cats-row" id="catsRow" aria-label="الأقسام"></nav>
+
+  <div id="rails"></div>
+  <div id="recentWrap"></div>
+
+  <div class="sec-h"><h2>كل المنتجات</h2><span class="cnt" id="allCnt"></span></div>
+  <div class="controls" id="controls">
+    <select id="sort">
+      <option value="site">ترتيب الموقع</option>
+      <option value="deal">أكبر خصم</option>
+      <option value="plow">السعر: من الأقل</option>
+      <option value="phigh">السعر: من الأعلى</option>
+    </select>
+    <div class="pr">من <input id="pmin" type="number" inputmode="numeric" min="0" placeholder="0"> إلى <input id="pmax" type="number" inputmode="numeric" min="0" placeholder="أي"> ج</div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+  <div class="more-wrap" id="moreWrap" style="display:none"><button id="moreBtn">عرض المزيد</button></div>
+  <footer>
+    الأسعار والصور من <a href="https://shopturki.com" target="_blank" rel="noopener">shopturki.com</a> — آخر تحديث <span id="snapDate"></span>.<br>
+    الطلب والدفع بيتموا على موقع المتجر نفسه.
+  </footer>
+</main>
+
+<!-- ============ CATEGORIES ============ -->
+<main class="view" id="view-cats">
+  <div class="sec-h"><h2>تسوّق حسب القسم</h2></div>
+  <div class="cat-grid" id="catGrid"></div>
+</main>
+
+<!-- ============ SAVED ============ -->
+<main class="view" id="view-saved">
+  <div class="sec-h"><h2>المحفوظة</h2><span class="cnt" id="savedCnt"></span></div>
+  <div class="grid" id="savedGrid"></div>
+  <div class="empty" id="savedEmpty" style="display:none">لسه مفيش منتجات محفوظة.<br>اضغط على ♡ في أي منتج عشان تحفظه هنا.</div>
+</main>
+
+<!-- ============ PRODUCT SHEET ============ -->
 <div class="sheet" id="sheet" role="dialog" aria-modal="true">
   <div class="scrim" id="scrim"></div>
-  <div class="panel" id="panel"></div>
+  <div class="panel">
+    <button class="close" id="sheetClose" aria-label="قفل">✕</button>
+    <div class="gal"><div class="track" id="galTrack"></div><div class="dots" id="galDots"></div></div>
+    <div class="b" id="sheetBody"></div>
+  </div>
 </div>
-<script>
-const PRODUCTS = [{"number": 1, "name": "retrobox -عرض black friday العالمي", "price": 3000, "crossed": 3500, "category": "أجهزة الألعاب", "desc": "🔥 اتباع منه أكتر من 350 جهاز على موقعنا مميزات الجهاز أكتر من 20,000 لعبة كلاسيكية في جهاز واحد: مش هتضطر تدور ولا تحمل، الجهاز جاهز بالكامل وفيه كل ألعاب الزمن الجميل (بلايستيشن 1، ماريو، سيجا، نينتندو، وغيرها). صاحبك في السفر والمشاوير الطويلة:…", "link": "https://shopturki.com/product/retrobox", "photo": "photos/p01.webp"}, {"number": 2, "name": "بلايستيشن 5 سليم 1 تيرا 4K – PS5 Slim 1TB", "price": 43450, "crossed": 0, "category": "أجهزة الألعاب", "desc": "", "link": "https://shopturki.com/product/بلايستيشن-5-سليم-1-تيرا-4k-ps5-slim-1tb", "photo": "photos/p02.jpg"}, {"number": 3, "name": "Series 10 & Ultra 3 Premium Smart Watch – أحدث إصدار بتصميم Ultra ا", "price": 1750, "crossed": 2500, "category": "ساعات ذكية", "desc": "Series 11 &amp; Ultra 3 Smart Watch – نسخة ميرور ماستر كوالتي الساعة اللي تركي ستور معروف بيها في مصر: ساعة سمارت بريميوم بتصميم Ultra ، مكالمات بلوتوث من الساعة، إشعاراتك كلها على إيدك، ومتابعة كاملة لنشاطك وصحتك. متوفرة بمقاسين 46 و49 ملم…", "link": "https://shopturki.com/product/series-11-ultra-3", "photo": "photos/p03.webp"}, {"number": 4, "name": "تشكيلة ساعات apple mirror | series 10 & ultra 2", "price": 1999, "crossed": 0, "category": "ساعات ذكية", "desc": "⌚ تشكيلة ساعات ذكية Ultra 2 و Series 10 👌 تصميم فاخر وأداء يومي عملي ساعة ذكية بتصميم مستوحى من ساعات Apple. استمتع بشكل أنيق وأداء قوي مع اهتمام بالتفاصيل من الشكل الخارجي إلى تجربة الاستخدام. 🔥 أهم المميزات: ✅ تصميم Ultra 2 مقاس 49mm وتصميم Series…", "link": "https://shopturki.com/product/apple-mirror-series-10-ultra-2", "photo": "photos/p04.jpg"}, {"number": 5, "name": "ساعة ذكية series 10 بمقاسي 46mm و49mm", "price": 1999, "crossed": 2500, "category": "ساعات ذكية", "desc": "ساعة ذكية Series 10 بمقاسي 46mm و49mm ساعة ذكية بتصميم أنيق وأداء قوي، مناسبة للاستخدام اليومي والرياضة. متوافقة مع أجهزة iOS وAndroid إجراء واستقبال المكالمات مع سجل المكالمات GPS مدمج وأنظمة رياضية متكاملة تنبيهات فورية لجميع التطبيقات خلفيات…", "link": "https://shopturki.com/product/watch-series", "photo": "photos/p05.webp"}, {"number": 6, "name": "سوار whoop نسخة master – سوار اللياقة البدنية الذكي", "price": 3699, "crossed": 0, "category": "ساعات ذكية", "desc": "", "link": "https://shopturki.com/product/سوار-whoop-نسخة-master-سوار-اللياقة-البدنية-الذكي", "photo": "photos/p06.webp"}, {"number": 7, "name": "سوار لياقة ذكي بدون شاشة – متابعة النبض والنوم", "price": 1200, "crossed": 0, "category": "ساعات ذكية", "desc": "", "link": "https://shopturki.com/product/whoop-one-سوار-اللياقة-البدنية-الذكي", "photo": "photos/p07.webp"}, {"number": 8, "name": "سماعة AirPods 4 Mirror لاسلكية", "price": 649, "crossed": 749, "category": "سماعات الأذن اللاسلكية", "desc": "سماعة AirPods 4 Mirror لاسلكية بتصميم خفيف ومريح للأذن. 🎧 تصميم مطابق للشكل الأصلي 📶 اقتران سريع بالبلوتوث 📞 ميكروفون للمكالمات 🔋 علبة شحن صغيرة سهلة الحمل 💳 دفع آمن بالكارت أو InstaPay أو فودافون كاش ملاحظة: نسخة تجارية Mirror غير أصلية.", "link": "https://shopturki.com/product/airpods-4-mirror-apple", "photo": "photos/p08.jpg"}, {"number": 9, "name": "سماعة AirPods Pro 2 – نسخة Master Quality (بدون علبة)", "price": 2499, "crossed": 0, "category": "سماعات الأذن اللاسلكية", "desc": "سماعة AirPods Pro 2 – نسخة Master Quality ، أعلى فئة من النسخ التجارية. أداءها قريب جدًا من الأصلي، وكل الأوبشنات الأساسية شغالة فعلًا. 🔇 عزل ضوضاء شغال (Noise Cancellation) 👂 وضع الشفافية شغال (Transparency) 🎤 مايك واضح جدًا في المكالمات 📍 بتظهر في…", "link": "https://shopturki.com/product/airpods-p2", "photo": "photos/p09.webp"}, {"number": 10, "name": "سماعة AirPods Pro 3 – نسخة كوبي لاسلكية", "price": 899, "crossed": 1650, "category": "سماعات الأذن اللاسلكية", "desc": "سماعة AirPods Pro 3 لاسلكية – نسخة كوبي بسعر عرض. 🔇 عزل ضوضاء (حسب إمكانيات النسخة) 🎧 تصميم مريح للاستخدام اليومي 📞 ميكروفون للمكالمات 📱 مناسبة للآيفون والأندرويد 💳 دفع آمن بالكارت أو InstaPay أو فودافون كاش ملاحظة: نسخة تجارية غير أصلية، وليست…", "link": "https://shopturki.com/product/6046", "photo": "photos/p10.webp"}, {"number": 11, "name": "airpods max mirror premium edition", "price": 625, "crossed": 0, "category": "سماعات الرأس", "desc": "🔥 اتباع منها أكتر من 230 قطعة على موقعنا سماعة رأس لاسلكية بتصميم AirPods Max – نسخة Mirror Premium 🎧 تصميم فخم مطابق للشكل الأصلي 🛋️ وسائد أذن مريحة للاستخدام لساعات 📶 اتصال بلوتوث سريع مع الآيفون والأندرويد 📞 مناسبة للمزيكا والمكالمات 💳 الدفع عند…", "link": "https://shopturki.com/product/5719", "photo": "photos/p11.jpg"}, {"number": 12, "name": "سماعة رأس لاسلكية Premium بعزل ضوضاء", "price": 1199, "crossed": 0, "category": "سماعات الرأس", "desc": "سماعة رأس لاسلكية Premium صوت نضيف وباص قوي وعزل ضوضاء، بتصميم معدني أنيق ووسائد مريحة للاستخدام الطويل. بلوتوث لاسلكي بيشتغل مع iOS وAndroid عزل ضوضاء ومايك للمكالمات بطارية تكفي ساعات طويلة وشحن USB-C وسائد ناعمة وتصميم معدني اللي في الصور هو اللي…", "link": "https://shopturki.com/product/airpods-max-2", "photo": "photos/p12.webp"}, {"number": 13, "name": "ساعة jsyes m1 pro الذكية بشاشة 1.39 بوصة مع 3 أساور", "price": 1100, "crossed": 0, "category": "ساعات ذكية", "desc": "ساعة JSYES M1 Pro الذكية بشاشة 1.39 بوصة مع 3 أساور. 📱 شاشة دائرية 1.39 بوصة 🎁 3 أساور في العلبة لتغيير الستايل 🏃 متابعة النشاط والصحة 🔔 إشعارات الموبايل 💳 الدفع عند الاستلام – 🔍 معاينة قبل الاستلام 🚚 القاهرة والجيزة: توصيل في نفس اليوم للطلبات قبل…", "link": "https://shopturki.com/product/7335", "photo": "photos/p13.jpg"}, {"number": 14, "name": "باور بانك Anker Zolo 10000mAh بقوة 30W بكابل USB-C مدمج", "price": 3250, "crossed": 0, "category": "الشواحن والباور بانك", "desc": "", "link": "https://shopturki.com/product/باور-بانك-anker-zolo-10000mah-بقوة-30w-بكابل-usb-c-مدمج", "photo": "photos/p14.webp"}, {"number": 15, "name": "باور بانك Joyroom JR-W050 20W Magnetic Wireless Power Bank 10000mAh", "price": 888, "crossed": 0, "category": "الشواحن والباور بانك", "desc": "", "link": "https://shopturki.com/product/باور-بانك-joyroom-jr-w050-20w-magnetic-wireless-power-bank-10000mah", "photo": "photos/p15.jpg"}, {"number": 16, "name": "سماعة Anker Soundcore P30i لاسلكية بعزل ضوضاء ANC", "price": 1750, "crossed": 0, "category": "سماعات الأذن اللاسلكية", "desc": "", "link": "https://shopturki.com/product/سماعة-anker-soundcore-p30i-لاسلكية-بعزل-ضوضاء-anc", "photo": "photos/p16.webp"}, {"number": 17, "name": "شاحن لاسلكي UGREEN MagFlow Qi2 25W Magnetic Wireless Charger", "price": 3425, "crossed": 0, "category": "الشواحن والباور بانك", "desc": "شاحن لاسلكي UGREEN MagFlow Qi2 25W Magnetic Wireless Charger من Ugreen. شحن لاسلكي سريع من غير أسلاك. متاح – التوصيل خلال 2-3 أيام عمل. دفع عند الاستلام لكل مصر، واسترجاع أو استبدال خلال 14 يوم. اطلب أونلاين أو على واتساب 01090875985.", "link": "https://shopturki.com/product/شاحن-لاسلكي-ugreen-magflow-qi2-25w-magnetic-wireless-charger", "photo": "photos/p17.jpg"}];
-const CATS = ["أجهزة الألعاب","ساعات ذكية","سماعات الأذن اللاسلكية","سماعات الرأس","الشواحن والباور بانك"];
-const fmt = n => n.toLocaleString('en-US') + ' ج.م.';
-let cat = 'all';
-const chips = document.getElementById('chips');
-const grid = document.getElementById('grid');
-const count = document.getElementById('count');
-const sheet = document.getElementById('sheet');
-const panel = document.getElementById('panel');
-const scrim = document.getElementById('scrim');
 
-function drawChips(){
-  chips.innerHTML = '';
-  [['all','الكل']].concat(CATS.map(c=>[c,c])).forEach(([v,l])=>{
-    const b = document.createElement('button');
-    b.className = 'chip' + (cat===v?' on':'');
-    b.type = 'button';
-    b.textContent = l;
-    b.onclick = ()=>{ cat=v; drawChips(); draw(); };
-    chips.appendChild(b);
+<!-- ============ WELCOME MODAL ============ -->
+<div class="wmodal" id="wmodal">
+  <div class="scrim"></div>
+  <div class="wcard">
+    <div class="gi">🎉</div>
+    <h2>أهلاً بيك في تطبيق Turki Store</h2>
+    <p>كهدية ليك، خصم <b id="wAmt"></b> جنيه على طلبك من shopturki.com.<br>استخدم الكود ده عند إتمام الطلب على الموقع:</p>
+    <span class="code"><span id="wCode"></span><button id="wCopy">نسخ</button></span>
+    <button class="start" id="wStart">ابدأ التسوق</button>
+    <div class="fine">الطلب والدفع بيتموا على موقع shopturki.com.</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<nav class="tabs">
+  <button class="on" data-view="home"><span class="ic">🏠</span>الرئيسية</button>
+  <button data-view="cats"><span class="ic">▦</span>الأقسام</button>
+  <button data-view="saved"><span class="ic">♡</span>المحفوظة<span class="badge" id="savedBadge" style="display:none"></span></button>
+  <button id="tabStore"><span class="ic">🛒</span>المتجر</button>
+</nav>
+
+<script>
+/* ================= CONFIG =================
+   WELCOME_DISCOUNT_CODE is a PLACEHOLDER until the store owner
+   provides the real 200 EGP code. Change it here only. */
+const CONFIG = {
+  WELCOME_DISCOUNT_CODE: "TURKI200",
+  WELCOME_DISCOUNT_AMOUNT: 200,
+  STORE_URL: "https://shopturki.com",
+  PRODUCT_URL: s => "https://shopturki.com/product/" + s,
+};
+/* ========================================= */
+
+const $ = s => document.querySelector(s);
+const egp = n => n == null ? "" : Number(n).toLocaleString("en-US");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const PLACEHOLDER = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#f0f0f0"/><text x="100" y="105" font-size="40" text-anchor="middle" fill="#ccc">🛍</text></svg>');
+
+let DATA = null;
+let P = [];            // products
+let byId = {};
+let wishlist = new Set(JSON.parse(localStorage.getItem("turki_wishlist") || "[]"));
+let recent = JSON.parse(localStorage.getItem("turki_recent") || "[]");
+let state = {q:"", cat:"", sort:"site", pmin:null, pmax:null, shown:60};
+const PAGE = 60;
+
+function saveWish(){ localStorage.setItem("turki_wishlist", JSON.stringify([...wishlist])); renderSavedBadge(); }
+function pushRecent(id){
+  recent = [id, ...recent.filter(x => x !== id)].slice(0, 12);
+  localStorage.setItem("turki_recent", JSON.stringify(recent));
+  renderRecent();
+}
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1800);
+}
+function discPct(r){ return r.x ? Math.round((r.x - r.p) / r.x * 100) : 0; }
+
+/* ---------- cards ---------- */
+function cardHTML(r){
+  const d = discPct(r);
+  return `<div class="card" data-id="${r.i}">
+    <div class="im">
+      ${d ? `<span class="off">−${d}%</span>` : ""}
+      <img loading="lazy" src="${esc(r.m || PLACEHOLDER)}" alt="${esc(r.n)}" onerror="this.src='${PLACEHOLDER}'">
+      <button class="heart ${wishlist.has(r.i) ? "on" : ""}" data-heart="${r.i}" aria-label="حفظ">${wishlist.has(r.i) ? "♥" : "♡"}</button>
+    </div>
+    <div class="b">
+      <div class="n">${esc(r.n)}</div>
+      <div class="price">${egp(r.p)} <span class="cur">جنيه</span>${r.x ? `<span class="old">${egp(r.x)}</span>` : ""}</div>
+    </div>
+  </div>`;
+}
+function bindCards(root){
+  root.querySelectorAll("[data-id]").forEach(el => el.addEventListener("click", e => {
+    if (e.target.closest("[data-heart]")) return;
+    openProduct(el.dataset.id);
+  }));
+  root.querySelectorAll("[data-heart]").forEach(el => el.addEventListener("click", e => {
+    e.stopPropagation();
+    toggleWish(el.dataset.heart);
+  }));
+}
+function toggleWish(id){
+  if (wishlist.has(id)) { wishlist.delete(id); toast("اتشال من المحفوظة"); }
+  else { wishlist.add(id); toast("اتحفظ في المحفوظة ♥"); }
+  saveWish();
+  document.querySelectorAll(`[data-heart="${id}"]`).forEach(b => {
+    b.classList.toggle("on", wishlist.has(id));
+    b.textContent = wishlist.has(id) ? "♥" : "♡";
   });
+  const sh = $("#sheetHeart");
+  if (sh && sh.dataset.id === id) { sh.classList.toggle("on", wishlist.has(id)); sh.textContent = wishlist.has(id) ? "♥" : "♡"; }
+  renderSaved();
 }
-function draw(){
-  const shown = cat==='all' ? PRODUCTS : PRODUCTS.filter(p=>p.category===cat);
-  count.textContent = shown.length + ' منتج';
-  grid.innerHTML = '';
-  shown.forEach(p=>{
-    const c = document.createElement('article');
-    c.className = 'card';
-    c.innerHTML = '<img loading="lazy" alt=""><div class="b">'
-      + (p.crossed>p.price ? '<span class="badge">عرض</span>' : '')
-      + '<div class="n"></div>'
-      + '<div class="price">' + fmt(p.price) + (p.crossed>p.price ? '<span class="old">'+fmt(p.crossed)+'</span>':'') + '</div>'
-      + '</div>';
-    c.querySelector('img').src = p.photo;
-    c.querySelector('img').alt = p.name;
-    c.querySelector('.n').textContent = p.name;
-    c.onclick = ()=>openSheet(p);
-    grid.appendChild(c);
+function renderSavedBadge(){
+  const b = $("#savedBadge");
+  b.style.display = wishlist.size ? "" : "none";
+  b.textContent = wishlist.size;
+}
+
+/* ---------- filtering ---------- */
+function filtered(){
+  const q = state.q.trim().toLowerCase();
+  let list = P;
+  if (state.cat) list = list.filter(r => (r.c || "أخرى") === state.cat);
+  if (q) list = list.filter(r => (r.n + " " + (r.b || "") + " " + r.c).toLowerCase().includes(q));
+  if (state.pmin != null) list = list.filter(r => r.p >= state.pmin);
+  if (state.pmax != null) list = list.filter(r => r.p <= state.pmax);
+  switch (state.sort) {
+    case "plow":  list = [...list].sort((a,b) => a.p - b.p); break;
+    case "phigh": list = [...list].sort((a,b) => b.p - a.p); break;
+    case "deal":  list = [...list].sort((a,b) => discPct(b) - discPct(a)); break;
+  }
+  return list;
+}
+function renderGrid(){
+  const list = filtered();
+  $("#allCnt").textContent = `${list.length} منتج`;
+  $("#grid").innerHTML = list.slice(0, state.shown).map(cardHTML).join("");
+  bindCards($("#grid"));
+  $("#moreWrap").style.display = list.length > state.shown ? "" : "none";
+}
+function renderChips(){
+  const cats = DATA.categories.map(c => c.name);
+  $("#chips").innerHTML = [`<button class="chip ${!state.cat ? "on" : ""}" data-cat="">الكل</button>`,
+    ...cats.map(c => `<button class="chip ${state.cat === c ? "on" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`)].join("");
+  $("#chips").querySelectorAll(".chip").forEach(ch => ch.addEventListener("click", () => {
+    state.cat = ch.dataset.cat; state.shown = PAGE; renderChips(); renderGrid();
+  }));
+}
+
+/* ---------- home: hero / cats / rails / recent ---------- */
+function renderHero(){
+  const track = $("#heroTrack");
+  track.innerHTML = DATA.hero.map(h => `
+    <a class="slide" href="#" data-to='${JSON.stringify(h.to)}'>
+      <img src="${esc(h.img || PLACEHOLDER)}" alt="${esc(h.t)}" onerror="this.src='${PLACEHOLDER}'">
+      <span class="grad"></span>
+      <span class="cap">
+        <span class="eb">${esc(h.eb)}</span>
+        <b class="t">${esc(h.t)}</b>
+        <span class="s">${esc(h.s)}</span>
+        <span class="btn">${esc(h.btn)}</span>
+      </span>
+    </a>`).join("");
+  $("#heroDots").innerHTML = DATA.hero.map((_, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("");
+  track.querySelectorAll(".slide").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    const to = JSON.parse(a.dataset.to);
+    if (to.t === "deals") goDeals();
+    else { state.cat = to.c; state.shown = PAGE; renderChips(); renderGrid(); scrollToGrid(); }
+  }));
+  let idx = 0;
+  const dots = $("#heroDots").querySelectorAll("i");
+  track.addEventListener("scroll", () => {
+    const i = Math.round(track.scrollLeft / track.clientWidth * (document.dir === "rtl" ? -1 : 1));
+    const j = Math.abs(i) % DATA.hero.length;
+    dots.forEach((d, k) => d.classList.toggle("on", k === j));
+  }, {passive:true});
+  setInterval(() => {
+    idx = (idx + 1) % DATA.hero.length;
+    track.scrollTo({left: -idx * track.clientWidth, behavior: "smooth"});
+  }, 5000);
+}
+function renderCatsRow(){
+  $("#catsRow").innerHTML = DATA.categories.map(c => `
+    <button class="catc" data-cat="${esc(c.name)}">
+      <span class="im"><img loading="lazy" src="${esc(c.img || PLACEHOLDER)}" alt="${esc(c.name)}" onerror="this.src='${PLACEHOLDER}'"></span>
+      <span class="n">${esc(c.name)}</span>
+    </button>`).join("");
+  $("#catsRow").querySelectorAll(".catc").forEach(b => b.addEventListener("click", () => {
+    state.cat = b.dataset.cat; state.shown = PAGE; renderChips(); renderGrid(); scrollToGrid();
+  }));
+}
+function railHTML(title, ids, moreCat){
+  const rows = ids.map(id => byId[id]).filter(Boolean);
+  if (!rows.length) return "";
+  return `<section class="rail">
+    <div class="rh"><h2>${esc(title)}</h2>${moreCat != null ? `<button class="more" data-more="${esc(moreCat)}">شوف الكل ←</button>` : ""}</div>
+    <div class="rrow">${rows.map(r => `
+      <div class="ritem" data-id="${r.i}">
+        <div class="im">${discPct(r) ? `<span class="off">−${discPct(r)}%</span>` : ""}
+        <img loading="lazy" src="${esc(r.m || PLACEHOLDER)}" alt="${esc(r.n)}" onerror="this.src='${PLACEHOLDER}'"></div>
+        <div class="n">${esc(r.n)}</div>
+        <div class="price">${egp(r.p)} <span class="cur">جنيه</span></div>
+      </div>`).join("")}</div>
+  </section>`;
+}
+function renderRails(){
+  let html = "";
+  html += railHTML("🔥 العروض والخصومات", DATA.deals.slice(0, 14), "deals");
+  html += railHTML("الأكثر طلباً على تركي ستور", DATA.featured, null);
+  for (const r of DATA.rails) html += railHTML(r.title, r.ids.slice(0, 14), null);
+  $("#rails").innerHTML = html;
+  bindCards($("#rails"));
+  $("#rails").querySelectorAll("[data-more]").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.more === "deals") goDeals();
+  }));
+}
+function renderRecent(){
+  const rows = recent.map(id => byId[id]).filter(Boolean);
+  $("#recentWrap").innerHTML = rows.length ? railHTML("شوفت مؤخراً", recent, null) : "";
+  bindCards($("#recentWrap"));
+}
+function goDeals(){
+  state.sort = "deal"; $("#sort").value = "deal"; state.cat = ""; state.shown = PAGE;
+  renderChips(); renderGrid(); scrollToGrid();
+}
+function scrollToGrid(){
+  const y = $("#controls").getBoundingClientRect().top + window.scrollY - 130;
+  window.scrollTo({top: y, behavior: "smooth"});
+}
+
+/* ---------- categories view ---------- */
+function renderCatGrid(){
+  $("#catGrid").innerHTML = DATA.categories.map(c => `
+    <div class="cat-card" data-cat="${esc(c.name)}">
+      <img loading="lazy" src="${esc(c.img || PLACEHOLDER)}" alt="${esc(c.name)}" onerror="this.src='${PLACEHOLDER}'">
+      <div><div class="t">${esc(c.name)}</div><div class="c">${c.count} منتج</div></div>
+    </div>`).join("");
+  $("#catGrid").querySelectorAll(".cat-card").forEach(b => b.addEventListener("click", () => {
+    state.cat = b.dataset.cat; state.shown = PAGE; renderChips(); renderGrid();
+    switchView("home"); scrollToGrid();
+  }));
+}
+
+/* ---------- saved view ---------- */
+function renderSaved(){
+  const rows = [...wishlist].map(id => byId[id]).filter(Boolean);
+  $("#savedCnt").textContent = rows.length ? `${rows.length} منتج` : "";
+  $("#savedGrid").innerHTML = rows.map(cardHTML).join("");
+  $("#savedEmpty").style.display = rows.length ? "none" : "";
+  bindCards($("#savedGrid"));
+}
+
+/* ---------- product sheet ---------- */
+function openProduct(id){
+  const r = byId[id]; if (!r) return;
+  pushRecent(id);
+  const imgs = (r.g && r.g.length ? r.g : [r.m]).filter(Boolean);
+  $("#galTrack").innerHTML = (imgs.length ? imgs : [PLACEHOLDER]).map(u =>
+    `<div class="ph"><img src="${esc(u)}" alt="${esc(r.n)}" onerror="this.src='${PLACEHOLDER}'"></div>`).join("");
+  $("#galDots").innerHTML = imgs.length > 1 ? imgs.map((_, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("") : "";
+  const gt = $("#galTrack"); gt.scrollLeft = 0;
+  const gd = $("#galDots").querySelectorAll("i");
+  gt.onscroll = () => {
+    const i = Math.abs(Math.round(gt.scrollLeft / gt.clientWidth)) % Math.max(imgs.length, 1);
+    gd.forEach((d, k) => d.classList.toggle("on", k === i));
+  };
+  const d = discPct(r);
+  $("#sheetBody").innerHTML = `
+    <div class="n">${esc(r.n)}</div>
+    <div class="meta">${esc(r.c || "")}${r.b ? " · " + esc(r.b) : ""}</div>
+    <div class="pr-row">
+      <span class="price">${egp(r.p)} <span class="cur">جنيه</span></span>
+      ${r.x ? `<span class="price" style="font-size:13px;color:var(--mut);font-weight:400;text-decoration:line-through">${egp(r.x)}</span>` : ""}
+      ${d ? `<span class="save-pill">وفّر ${d}%</span>` : ""}
+    </div>
+    ${r.v ? `<div class="vnote">المنتج ده له أكتر من اختيار (مقاس/لون) — السعر بيتراوح من ${egp(r.v[0])} لـ ${egp(r.v[1])} جنيه حسب الاختيار على الموقع.</div>` : ""}
+    <div class="acts">
+      <a class="buy" href="${esc(CONFIG.PRODUCT_URL(r.s))}" target="_blank" rel="noopener">اطلب من الموقع 🛒</a>
+      <button class="heart-lg ${wishlist.has(r.i) ? "on" : ""}" id="sheetHeart" data-id="${r.i}">${wishlist.has(r.i) ? "♥" : "♡"}</button>
+    </div>
+    <div class="meta">الطلب والدفع على shopturki.com — الدفع عند الاستلام متاح.</div>`;
+  $("#sheetHeart").addEventListener("click", () => toggleWish(r.i));
+  $("#sheet").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeSheet(){ $("#sheet").classList.remove("open"); document.body.style.overflow = ""; }
+$("#sheetClose").addEventListener("click", closeSheet);
+$("#scrim").addEventListener("click", closeSheet);
+
+/* ---------- welcome / offer ---------- */
+function copyCode(){
+  const code = CONFIG.WELCOME_DISCOUNT_CODE;
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(code).then(() => toast("الكود اتنسخ ✓"), () => toast("الكود: " + code));
+  else toast("الكود: " + code);
+}
+function setupOffer(){
+  $("#offerAmt").textContent = egp(CONFIG.WELCOME_DISCOUNT_AMOUNT);
+  $("#offerCode").textContent = CONFIG.WELCOME_DISCOUNT_CODE;
+  $("#wAmt").textContent = egp(CONFIG.WELCOME_DISCOUNT_AMOUNT);
+  $("#wCode").textContent = CONFIG.WELCOME_DISCOUNT_CODE;
+  if (!localStorage.getItem("turki_offer_dismissed")) $("#offerCard").style.display = "";
+  $("#offerX").addEventListener("click", () => {
+    $("#offerCard").style.display = "none";
+    localStorage.setItem("turki_offer_dismissed", "1");
   });
+  $("#offerCopy").addEventListener("click", copyCode);
+  $("#wCopy").addEventListener("click", copyCode);
+  $("#wStart").addEventListener("click", () => {
+    $("#wmodal").classList.remove("open");
+    localStorage.setItem("turki_welcome_seen", "1");
+  });
+  if (!localStorage.getItem("turki_welcome_seen")) $("#wmodal").classList.add("open");
 }
-function openSheet(p){
-  panel.innerHTML = '<button class="close" type="button" aria-label="إغلاق">&times;</button>'
-    + '<img alt=""><div class="b">'
-    + '<div class="n"></div>'
-    + '<div class="cat"></div>'
-    + '<div class="price">' + fmt(p.price) + (p.crossed>p.price ? '<span class="old">'+fmt(p.crossed)+'</span>':'') + '</div>'
-    + (p.desc ? '<div class="d"></div>' : '')
-    + '<a class="buy" target="_blank" rel="noopener">اطلب من الموقع</a>'
-    + '</div>';
-  panel.querySelector('img').src = p.photo;
-  panel.querySelector('img').alt = p.name;
-  panel.querySelector('.n').textContent = p.name;
-  panel.querySelector('.cat').textContent = p.category;
-  if (p.desc) panel.querySelector('.d').textContent = p.desc;
-  const a = panel.querySelector('.buy');
-  a.href = p.link;
-  panel.querySelector('.close').onclick = closeSheet;
-  sheet.classList.add('open');
+
+/* ---------- tabs ---------- */
+function switchView(v){
+  document.querySelectorAll(".view").forEach(x => x.classList.remove("on"));
+  $("#view-" + v).classList.add("on");
+  document.querySelectorAll(".tabs [data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === v));
+  window.scrollTo(0, 0);
 }
-function closeSheet(){ sheet.classList.remove('open'); }
-scrim.onclick = closeSheet;
-document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeSheet(); });
-drawChips(); draw();
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js'));
-}
+document.querySelectorAll(".tabs [data-view]").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+$("#tabStore").addEventListener("click", () => window.open(CONFIG.STORE_URL, "_blank", "noopener"));
+document.querySelectorAll(".bar2 [data-go]").forEach(b => b.addEventListener("click", () => {
+  switchView("home");
+  if (b.dataset.go === "deals") goDeals();
+  else if (b.dataset.go === "cats") document.getElementById("catsRow").scrollIntoView({behavior:"smooth"});
+  else scrollToGrid();
+}));
+
+/* ---------- search / controls ---------- */
+$("#q").addEventListener("input", e => {
+  state.q = e.target.value; state.shown = PAGE;
+  $("#searchBox").classList.toggle("hasq", !!state.q);
+  switchView("home"); renderGrid();
+});
+$("#qClr").addEventListener("click", () => {
+  $("#q").value = ""; state.q = ""; state.shown = PAGE;
+  $("#searchBox").classList.remove("hasq"); renderGrid();
+});
+$("#sort").addEventListener("change", e => { state.sort = e.target.value; state.shown = PAGE; renderGrid(); });
+$("#pmin").addEventListener("input", e => { state.pmin = e.target.value === "" ? null : +e.target.value; state.shown = PAGE; renderGrid(); });
+$("#pmax").addEventListener("input", e => { state.pmax = e.target.value === "" ? null : +e.target.value; state.shown = PAGE; renderGrid(); });
+$("#moreBtn").addEventListener("click", () => { state.shown += PAGE; renderGrid(); });
+
+/* ---------- boot ---------- */
+fetch("products.json").then(r => r.json()).then(data => {
+  DATA = data;
+  P = data.products;
+  byId = Object.fromEntries(P.map(r => [r.i, r]));
+  $("#snapDate").textContent = "28 نوفمبر 2026";
+  renderHero(); renderCatsRow(); renderRails(); renderRecent();
+  renderChips(); renderGrid(); renderCatGrid(); renderSaved(); renderSavedBadge(); setupOffer();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+}).catch(() => {
+  document.getElementById("grid").innerHTML = '<div class="empty">مش قادرين نوصل للمنتجات دلوقتي — جرب تفتح التطبيق تاني وانت متصل بالنت.</div>';
+});
 </script>
 </body>
 </html>

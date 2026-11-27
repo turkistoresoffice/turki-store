@@ -1,7 +1,7 @@
 {
   "name": "Turki Store",
   "short_name": "Turki Store",
-  "description": "تصفح منتجات وأسعار Turki Store من الموبايل.",
+  "description": "تطبيق Turki Store: تصفح كل منتجات وعروض shopturki.com من الموبايل.",
   "lang": "ar",
   "dir": "rtl",
   "id": "./index.html",
@@ -9,11 +9,26 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f6f3ef",
-  "theme_color": "#111111",
+  "background_color": "#E3E6E6",
+  "theme_color": "#131921",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
