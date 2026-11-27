@@ -1,9 +1,10 @@
-const CACHE = 'turki-store-v3';
+const CACHE = 'turki-store-v4';
 const SHELL = [
   './',
   './index.html',
   './products.json',
   './manifest.webmanifest',
+  './utm.js',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
