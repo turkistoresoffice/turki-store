@@ -327,7 +327,8 @@ footer a{color:var(--lnk);text-decoration:none}
    WELCOME_DISCOUNT_CODE is a PLACEHOLDER until the store owner
    provides the real 200 EGP code. Change it here only. */
 const CONFIG = {
-  WELCOME_DISCOUNT_CODE: "TURKI200",
+  WELCOME_OFFER_ENABLED: false, // OFF until the store owner provides a real, working discount code
+  WELCOME_DISCOUNT_CODE: "TURKI200", // PLACEHOLDER — replace with the real code, then set the flag above to true
   WELCOME_DISCOUNT_AMOUNT: 200,
   STORE_URL: "https://shopturki.com",
   PRODUCT_URL: s => "https://shopturki.com/product/" + s,
@@ -582,6 +583,11 @@ function copyCode(){
   else toast("الكود: " + code);
 }
 function setupOffer(){
+  if (!CONFIG.WELCOME_OFFER_ENABLED) {
+    $("#offerCard").style.display = "none";
+    $("#wmodal").classList.remove("open");
+    return;
+  }
   $("#offerAmt").textContent = egp(CONFIG.WELCOME_DISCOUNT_AMOUNT);
   $("#offerCode").textContent = CONFIG.WELCOME_DISCOUNT_CODE;
   $("#wAmt").textContent = egp(CONFIG.WELCOME_DISCOUNT_AMOUNT);

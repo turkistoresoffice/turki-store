@@ -1,4 +1,4 @@
-const CACHE = 'turki-store-v2';
+const CACHE = 'turki-store-v3';
 const SHELL = [
   './',
   './index.html',
