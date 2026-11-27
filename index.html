@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Turki Store</title>
+<meta name="description" content="تطبيق Turki Store التجريبي: تصفح منتجات وأسعار shopturki.com من الموبايل.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Turki Store">
+<style>
+:root { --ink:#111; --ink2:#666; --line:#e7e2dc; --bg:#f6f3ef; --card:#fff; --accent:#111; --sale:#c0392b; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { margin:0; padding:0; background:var(--bg); color:var(--ink);
+  font-family: "Segoe UI", "Noto Kufi Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif; }
+header { position:sticky; top:0; z-index:20; background:#111; color:#fff;
+  display:flex; align-items:center; gap:10px; padding:10px 14px;
+  padding-top:calc(10px + env(safe-area-inset-top)); }
+header img { width:34px; height:34px; border-radius:8px; background:#fff; }
+header .t { font-weight:700; font-size:18px; letter-spacing:.3px; }
+header .s { font-size:11px; color:#bbb; display:block; }
+.chips { position:sticky; top:calc(54px + env(safe-area-inset-top)); z-index:15; background:var(--bg);
+  display:flex; gap:8px; overflow-x:auto; padding:10px 14px; scrollbar-width:none; }
+.chips::-webkit-scrollbar { display:none; }
+.chip { flex:0 0 auto; border:1px solid var(--line); background:var(--card); color:var(--ink);
+  border-radius:999px; padding:8px 14px; font-size:13px; cursor:pointer; }
+.chip.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+.count { padding:2px 16px 8px; font-size:12px; color:var(--ink2); }
+.grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; padding:0 12px 16px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden;
+  display:flex; flex-direction:column; cursor:pointer; }
+.card img { width:100%; aspect-ratio:1/1; object-fit:cover; background:#eee; display:block; }
+.card .b { padding:8px 10px 10px; display:flex; flex-direction:column; gap:4px; flex:1; }
+.card .n { font-size:12.5px; line-height:1.5; min-height:3em; display:-webkit-box;
+  -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.price { font-weight:700; font-size:14px; }
+.price .old { color:var(--ink2); font-weight:400; font-size:11.5px; text-decoration:line-through; margin-inline-start:6px; }
+.badge { align-self:flex-start; background:var(--sale); color:#fff; font-size:10.5px;
+  border-radius:6px; padding:2px 7px; }
+footer { padding:18px 16px 26px; font-size:11.5px; color:var(--ink2); line-height:1.9; text-align:center; }
+.sheet { position:fixed; inset:0; z-index:50; display:none; }
+.sheet.open { display:block; }
+.scrim { position:absolute; inset:0; background:rgba(0,0,0,.45); }
+.panel { position:absolute; left:0; right:0; bottom:0; max-height:88vh; overflow-y:auto;
+  background:var(--card); border-radius:18px 18px 0 0; padding:0 0 calc(16px + env(safe-area-inset-bottom)); }
+.panel img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#eee; }
+.panel .b { padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
+.panel .n { font-size:16px; font-weight:700; line-height:1.6; }
+.panel .cat { font-size:12px; color:var(--ink2); }
+.panel .d { font-size:13px; line-height:1.9; color:#333; white-space:pre-line; }
+.buy { display:block; text-align:center; background:var(--accent); color:#fff; text-decoration:none;
+  border-radius:12px; padding:13px; font-size:15px; font-weight:700; }
+.close { position:absolute; top:10px; inset-inline-start:10px; z-index:2; border:0; width:36px; height:36px;
+  border-radius:50%; background:rgba(255,255,255,.92); font-size:18px; cursor:pointer; }
+@media (min-width:640px) { .grid { grid-template-columns:repeat(3,1fr); max-width:960px; margin:0 auto; } }
+@media (min-width:960px) { .grid { grid-template-columns:repeat(4,1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <img src="icon-192.png" alt="Turki Store">
+  <div><span class="t">Turki Store</span><span class="s">نسخة تجريبية &middot; 17 منتج من shopturki.com</span></div>
+</header>
+<nav class="chips" id="chips" aria-label="الأقسام"></nav>
+<div class="count" id="count"></div>
+<main class="grid" id="grid"></main>
+<footer>
+  الأسعار والتوفر من shopturki.com يوم 27 نوفمبر 2026.<br>
+  نسخة تجريبية للعرض فقط &mdash; الطلب والدفع بيتموا على موقع المتجر نفسه.
+</footer>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="scrim" id="scrim"></div>
+  <div class="panel" id="panel"></div>
+</div>
+<script>
+const PRODUCTS = [{"number": 1, "name": "retrobox -عرض black friday العالمي", "price": 3000, "crossed": 3500, "category": "أجهزة الألعاب", "desc": "🔥 اتباع منه أكتر من 350 جهاز على موقعنا مميزات الجهاز أكتر من 20,000 لعبة كلاسيكية في جهاز واحد: مش هتضطر تدور ولا تحمل، الجهاز جاهز بالكامل وفيه كل ألعاب الزمن الجميل (بلايستيشن 1، ماريو، سيجا، نينتندو، وغيرها). صاحبك في السفر والمشاوير الطويلة:…", "link": "https://shopturki.com/product/retrobox", "photo": "photos/p01.webp"}, {"number": 2, "name": "بلايستيشن 5 سليم 1 تيرا 4K – PS5 Slim 1TB", "price": 43450, "crossed": 0, "category": "أجهزة الألعاب", "desc": "", "link": "https://shopturki.com/product/بلايستيشن-5-سليم-1-تيرا-4k-ps5-slim-1tb", "photo": "photos/p02.jpg"}, {"number": 3, "name": "Series 10 & Ultra 3 Premium Smart Watch – أحدث إصدار بتصميم Ultra ا", "price": 1750, "crossed": 2500, "category": "ساعات ذكية", "desc": "Series 11 &amp; Ultra 3 Smart Watch – نسخة ميرور ماستر كوالتي الساعة اللي تركي ستور معروف بيها في مصر: ساعة سمارت بريميوم بتصميم Ultra ، مكالمات بلوتوث من الساعة، إشعاراتك كلها على إيدك، ومتابعة كاملة لنشاطك وصحتك. متوفرة بمقاسين 46 و49 ملم…", "link": "https://shopturki.com/product/series-11-ultra-3", "photo": "photos/p03.webp"}, {"number": 4, "name": "تشكيلة ساعات apple mirror | series 10 & ultra 2", "price": 1999, "crossed": 0, "category": "ساعات ذكية", "desc": "⌚ تشكيلة ساعات ذكية Ultra 2 و Series 10 👌 تصميم فاخر وأداء يومي عملي ساعة ذكية بتصميم مستوحى من ساعات Apple. استمتع بشكل أنيق وأداء قوي مع اهتمام بالتفاصيل من الشكل الخارجي إلى تجربة الاستخدام. 🔥 أهم المميزات: ✅ تصميم Ultra 2 مقاس 49mm وتصميم Series…", "link": "https://shopturki.com/product/apple-mirror-series-10-ultra-2", "photo": "photos/p04.jpg"}, {"number": 5, "name": "ساعة ذكية series 10 بمقاسي 46mm و49mm", "price": 1999, "crossed": 2500, "category": "ساعات ذكية", "desc": "ساعة ذكية Series 10 بمقاسي 46mm و49mm ساعة ذكية بتصميم أنيق وأداء قوي، مناسبة للاستخدام اليومي والرياضة. متوافقة مع أجهزة iOS وAndroid إجراء واستقبال المكالمات مع سجل المكالمات GPS مدمج وأنظمة رياضية متكاملة تنبيهات فورية لجميع التطبيقات خلفيات…", "link": "https://shopturki.com/product/watch-series", "photo": "photos/p05.webp"}, {"number": 6, "name": "سوار whoop نسخة master – سوار اللياقة البدنية الذكي", "price": 3699, "crossed": 0, "category": "ساعات ذكية", "desc": "", "link": "https://shopturki.com/product/سوار-whoop-نسخة-master-سوار-اللياقة-البدنية-الذكي", "photo": "photos/p06.webp"}, {"number": 7, "name": "سوار لياقة ذكي بدون شاشة – متابعة النبض والنوم", "price": 1200, "crossed": 0, "category": "ساعات ذكية", "desc": "", "link": "https://shopturki.com/product/whoop-one-سوار-اللياقة-البدنية-الذكي", "photo": "photos/p07.webp"}, {"number": 8, "name": "سماعة AirPods 4 Mirror لاسلكية", "price": 649, "crossed": 749, "category": "سماعات الأذن اللاسلكية", "desc": "سماعة AirPods 4 Mirror لاسلكية بتصميم خفيف ومريح للأذن. 🎧 تصميم مطابق للشكل الأصلي 📶 اقتران سريع بالبلوتوث 📞 ميكروفون للمكالمات 🔋 علبة شحن صغيرة سهلة الحمل 💳 دفع آمن بالكارت أو InstaPay أو فودافون كاش ملاحظة: نسخة تجارية Mirror غير أصلية.", "link": "https://shopturki.com/product/airpods-4-mirror-apple", "photo": "photos/p08.jpg"}, {"number": 9, "name": "سماعة AirPods Pro 2 – نسخة Master Quality (بدون علبة)", "price": 2499, "crossed": 0, "category": "سماعات الأذن اللاسلكية", "desc": "سماعة AirPods Pro 2 – نسخة Master Quality ، أعلى فئة من النسخ التجارية. أداءها قريب جدًا من الأصلي، وكل الأوبشنات الأساسية شغالة فعلًا. 🔇 عزل ضوضاء شغال (Noise Cancellation) 👂 وضع الشفافية شغال (Transparency) 🎤 مايك واضح جدًا في المكالمات 📍 بتظهر في…", "link": "https://shopturki.com/product/airpods-p2", "photo": "photos/p09.webp"}, {"number": 10, "name": "سماعة AirPods Pro 3 – نسخة كوبي لاسلكية", "price": 899, "crossed": 1650, "category": "سماعات الأذن اللاسلكية", "desc": "سماعة AirPods Pro 3 لاسلكية – نسخة كوبي بسعر عرض. 🔇 عزل ضوضاء (حسب إمكانيات النسخة) 🎧 تصميم مريح للاستخدام اليومي 📞 ميكروفون للمكالمات 📱 مناسبة للآيفون والأندرويد 💳 دفع آمن بالكارت أو InstaPay أو فودافون كاش ملاحظة: نسخة تجارية غير أصلية، وليست…", "link": "https://shopturki.com/product/6046", "photo": "photos/p10.webp"}, {"number": 11, "name": "airpods max mirror premium edition", "price": 625, "crossed": 0, "category": "سماعات الرأس", "desc": "🔥 اتباع منها أكتر من 230 قطعة على موقعنا سماعة رأس لاسلكية بتصميم AirPods Max – نسخة Mirror Premium 🎧 تصميم فخم مطابق للشكل الأصلي 🛋️ وسائد أذن مريحة للاستخدام لساعات 📶 اتصال بلوتوث سريع مع الآيفون والأندرويد 📞 مناسبة للمزيكا والمكالمات 💳 الدفع عند…", "link": "https://shopturki.com/product/5719", "photo": "photos/p11.jpg"}, {"number": 12, "name": "سماعة رأس لاسلكية Premium بعزل ضوضاء", "price": 1199, "crossed": 0, "category": "سماعات الرأس", "desc": "سماعة رأس لاسلكية Premium صوت نضيف وباص قوي وعزل ضوضاء، بتصميم معدني أنيق ووسائد مريحة للاستخدام الطويل. بلوتوث لاسلكي بيشتغل مع iOS وAndroid عزل ضوضاء ومايك للمكالمات بطارية تكفي ساعات طويلة وشحن USB-C وسائد ناعمة وتصميم معدني اللي في الصور هو اللي…", "link": "https://shopturki.com/product/airpods-max-2", "photo": "photos/p12.webp"}, {"number": 13, "name": "ساعة jsyes m1 pro الذكية بشاشة 1.39 بوصة مع 3 أساور", "price": 1100, "crossed": 0, "category": "ساعات ذكية", "desc": "ساعة JSYES M1 Pro الذكية بشاشة 1.39 بوصة مع 3 أساور. 📱 شاشة دائرية 1.39 بوصة 🎁 3 أساور في العلبة لتغيير الستايل 🏃 متابعة النشاط والصحة 🔔 إشعارات الموبايل 💳 الدفع عند الاستلام – 🔍 معاينة قبل الاستلام 🚚 القاهرة والجيزة: توصيل في نفس اليوم للطلبات قبل…", "link": "https://shopturki.com/product/7335", "photo": "photos/p13.jpg"}, {"number": 14, "name": "باور بانك Anker Zolo 10000mAh بقوة 30W بكابل USB-C مدمج", "price": 3250, "crossed": 0, "category": "الشواحن والباور بانك", "desc": "", "link": "https://shopturki.com/product/باور-بانك-anker-zolo-10000mah-بقوة-30w-بكابل-usb-c-مدمج", "photo": "photos/p14.webp"}, {"number": 15, "name": "باور بانك Joyroom JR-W050 20W Magnetic Wireless Power Bank 10000mAh", "price": 888, "crossed": 0, "category": "الشواحن والباور بانك", "desc": "", "link": "https://shopturki.com/product/باور-بانك-joyroom-jr-w050-20w-magnetic-wireless-power-bank-10000mah", "photo": "photos/p15.jpg"}, {"number": 16, "name": "سماعة Anker Soundcore P30i لاسلكية بعزل ضوضاء ANC", "price": 1750, "crossed": 0, "category": "سماعات الأذن اللاسلكية", "desc": "", "link": "https://shopturki.com/product/سماعة-anker-soundcore-p30i-لاسلكية-بعزل-ضوضاء-anc", "photo": "photos/p16.webp"}, {"number": 17, "name": "شاحن لاسلكي UGREEN MagFlow Qi2 25W Magnetic Wireless Charger", "price": 3425, "crossed": 0, "category": "الشواحن والباور بانك", "desc": "شاحن لاسلكي UGREEN MagFlow Qi2 25W Magnetic Wireless Charger من Ugreen. شحن لاسلكي سريع من غير أسلاك. متاح – التوصيل خلال 2-3 أيام عمل. دفع عند الاستلام لكل مصر، واسترجاع أو استبدال خلال 14 يوم. اطلب أونلاين أو على واتساب 01090875985.", "link": "https://shopturki.com/product/شاحن-لاسلكي-ugreen-magflow-qi2-25w-magnetic-wireless-charger", "photo": "photos/p17.jpg"}];
+const CATS = ["أجهزة الألعاب","ساعات ذكية","سماعات الأذن اللاسلكية","سماعات الرأس","الشواحن والباور بانك"];
+const fmt = n => n.toLocaleString('en-US') + ' ج.م.';
+let cat = 'all';
+const chips = document.getElementById('chips');
+const grid = document.getElementById('grid');
+const count = document.getElementById('count');
+const sheet = document.getElementById('sheet');
+const panel = document.getElementById('panel');
+const scrim = document.getElementById('scrim');
+
+function drawChips(){
+  chips.innerHTML = '';
+  [['all','الكل']].concat(CATS.map(c=>[c,c])).forEach(([v,l])=>{
+    const b = document.createElement('button');
+    b.className = 'chip' + (cat===v?' on':'');
+    b.type = 'button';
+    b.textContent = l;
+    b.onclick = ()=>{ cat=v; drawChips(); draw(); };
+    chips.appendChild(b);
+  });
+}
+function draw(){
+  const shown = cat==='all' ? PRODUCTS : PRODUCTS.filter(p=>p.category===cat);
+  count.textContent = shown.length + ' منتج';
+  grid.innerHTML = '';
+  shown.forEach(p=>{
+    const c = document.createElement('article');
+    c.className = 'card';
+    c.innerHTML = '<img loading="lazy" alt=""><div class="b">'
+      + (p.crossed>p.price ? '<span class="badge">عرض</span>' : '')
+      + '<div class="n"></div>'
+      + '<div class="price">' + fmt(p.price) + (p.crossed>p.price ? '<span class="old">'+fmt(p.crossed)+'</span>':'') + '</div>'
+      + '</div>';
+    c.querySelector('img').src = p.photo;
+    c.querySelector('img').alt = p.name;
+    c.querySelector('.n').textContent = p.name;
+    c.onclick = ()=>openSheet(p);
+    grid.appendChild(c);
+  });
+}
+function openSheet(p){
+  panel.innerHTML = '<button class="close" type="button" aria-label="إغلاق">&times;</button>'
+    + '<img alt=""><div class="b">'
+    + '<div class="n"></div>'
+    + '<div class="cat"></div>'
+    + '<div class="price">' + fmt(p.price) + (p.crossed>p.price ? '<span class="old">'+fmt(p.crossed)+'</span>':'') + '</div>'
+    + (p.desc ? '<div class="d"></div>' : '')
+    + '<a class="buy" target="_blank" rel="noopener">اطلب من الموقع</a>'
+    + '</div>';
+  panel.querySelector('img').src = p.photo;
+  panel.querySelector('img').alt = p.name;
+  panel.querySelector('.n').textContent = p.name;
+  panel.querySelector('.cat').textContent = p.category;
+  if (p.desc) panel.querySelector('.d').textContent = p.desc;
+  const a = panel.querySelector('.buy');
+  a.href = p.link;
+  panel.querySelector('.close').onclick = closeSheet;
+  sheet.classList.add('open');
+}
+function closeSheet(){ sheet.classList.remove('open'); }
+scrim.onclick = closeSheet;
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeSheet(); });
+drawChips(); draw();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js'));
+}
+</script>
+</body>
+</html>
